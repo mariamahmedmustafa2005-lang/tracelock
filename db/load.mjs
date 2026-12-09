@@ -575,6 +575,12 @@ if (sample.length) {
 }
 
 line();
+if (total === 0) {
+  line('The tables are there but there is no data in them yet.');
+  line('Run npm run db:load without --no-seed to load the 995 seed rows.');
+  await conn.end();
+  process.exit(0);
+}
 if (tableFailures.length || orphans > 0) {
   line('Done, with problems listed above. Read them before you run the app.');
   await conn.end();

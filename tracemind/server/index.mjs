@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { config, hasModel } from './config.mjs';
-import { query, closePool } from './db.mjs';
+import { query, closePool, explainDatabaseError } from './db.mjs';
 import { retrieve } from './retrieval.mjs';
 import { SYSTEM_INSTRUCTION, buildUserMessage } from './prompt.mjs';
 import { askGemini, offlineAnswer } from './llm.mjs';
@@ -23,16 +23,41 @@ const app = express();
 app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(here, '..', 'public')));
 
+// up        connected, tables there, rows in cases
+// empty     connected and the tables are there, but cases has no rows
+// no-tables connected, but the TraceLock tables were never created
+// down      could not connect at all
 app.get('/api/health', async (_req, res) => {
   let database = 'up';
+  let cases = null;
+  let problem = null;
   try {
     await query('select 1');
-  } catch {
+  } catch (error) {
     database = 'down';
+    problem = explainDatabaseError(error);
+  }
+  if (database === 'up') {
+    try {
+      const rows = await query('select count(*) as n from cases');
+      cases = Number(rows[0].n);
+      if (cases === 0) {
+        database = 'empty';
+        problem = {
+          error: 'TiDB is connected and the tables are there, but they are empty.',
+          hint: 'In the project folder run:  npm run db:load',
+        };
+      }
+    } catch (error) {
+      database = 'no-tables';
+      problem = explainDatabaseError(error);
+    }
   }
   res.json({
     ok: database === 'up',
     database,
+    cases,
+    problem,
     provider: hasModel ? 'gemini' : 'offline',
     model: hasModel ? config.geminiModel : null,
   });
@@ -45,7 +70,7 @@ app.get('/api/cases', async (_req, res) => {
     );
     res.json({ cases: rows });
   } catch (error) {
-    res.status(503).json({ error: 'The database is not reachable.', detail: error.message });
+    res.status(503).json({ ...explainDatabaseError(error), detail: error.message });
   }
 });
 
@@ -61,7 +86,7 @@ app.post('/api/chat', async (req, res) => {
   try {
     result = await retrieve(question, caseReference);
   } catch (error) {
-    return res.status(503).json({ error: 'The database is not reachable.', detail: error.message });
+    return res.status(503).json({ ...explainDatabaseError(error), detail: error.message });
   }
 
   const userMessage = buildUserMessage(question, result);

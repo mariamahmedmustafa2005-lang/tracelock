@@ -83,7 +83,8 @@ async function ask(question) {
     const data = await response.json();
     waiting.remove();
     if (!response.ok) {
-      addMessage('assistant', data.error || 'Something went wrong.');
+      const article = addMessage('assistant', data.error || 'Something went wrong.');
+      if (data.hint) article.appendChild(el('p', 'problem-hint', data.hint));
       return;
     }
     const article = addMessage('assistant', data.answer);
@@ -117,12 +118,21 @@ suggestions?.addEventListener('click', (event) => {
 (async function start() {
   try {
     const health = await (await fetch('/api/health')).json();
-    if (health.provider === 'gemini') {
-      provider.textContent = 'Gemini · ' + health.model;
-    } else if (health.database === 'up') {
-      provider.textContent = 'Offline mode · no API key';
-    } else {
+    if (health.database === 'empty') {
+      provider.textContent = 'Database empty · run npm run db:load';
+    } else if (health.database === 'no-tables') {
+      provider.textContent = 'Tables missing · run npm run db:load';
+    } else if (health.database !== 'up') {
       provider.textContent = 'Database not reachable';
+    } else if (health.provider === 'gemini') {
+      provider.textContent = 'Gemini · ' + health.model;
+    } else {
+      provider.textContent = 'Offline mode · no API key';
+    }
+    // Say what is wrong once, at the top, instead of waiting for a question.
+    if (health.problem) {
+      const article = addMessage('assistant', health.problem.error);
+      if (health.problem.hint) article.appendChild(el('p', 'problem-hint', health.problem.hint));
     }
   } catch {
     provider.textContent = 'Service not reachable';

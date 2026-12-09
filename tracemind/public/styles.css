@@ -131,6 +131,13 @@ main {
 
 .meta .warn { color: var(--warning); }
 
+.problem-hint {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .suggestions button {

@@ -116,6 +116,19 @@ npm start                 # http://localhost:4001
 5. لو ظهر في أعلى الصفحة "Offline mode · no API key" يبقى المفتاح مش متقرأ، راجعي `.env`
    وأعيدي تشغيل السيرفر.
 
+### لو الداتابيز مش شغالة (بالعربي)
+
+الصفحة بقت بتقول السبب بنفسها في أول المحادثة، وفيه أربع حالات مختلفة:
+
+| اللي مكتوب في الصفحة | معناها | الحل |
+| --- | --- | --- |
+| `Database not reachable` | السيرفر مش عارف يوصل لـ TiDB خالص | الرابط أو الباسورد أو النت. الرسالة تحتها بتقول السبب بالظبط |
+| `Tables missing · run npm run db:load` | الاتصال شغال، بس الجداول مش متعملة | `npm run db:load` في فولدر المشروع |
+| `Database empty · run npm run db:load` | الجداول موجودة ومفيش صفوف | `npm run db:load` |
+| `Offline mode · no API key` | كل حاجة تمام، بس مفيش مفتاح Gemini | عادي، بيجاوب من الصفوف |
+
+والأمر اللي بيفرّق بينهم في ثانية واحدة، من فولدر المشروع: `npm run db:check`.
+
 ### Running next to the team's stack
 
 TraceMind listens on **4001** so it does not collide with the team's Vite dev server
@@ -131,6 +144,19 @@ nothing in their folder imports from here, which is why it can be built in paral
 - `POST /api/chat` already returns JSON with `answer`, `sources` and `meta`, so the
   team's UI only needs to render it.
 - Delete the seed data and point `DATABASE_URL` at the real database. No code change.
+
+## When the database is the problem
+
+The page now names the failure instead of saying "not reachable" for everything:
+`Database not reachable` (no connection at all, with the reason underneath),
+`Tables missing` (connected, schema never created), `Database empty` (connected,
+no rows), and `Offline mode` (fine, no Gemini key). `/api/health` returns the same
+four states as `database`: `up`, `no-tables`, `empty`, `down`, plus a `problem`
+object with a plain sentence and one thing to do next.
+
+TLS is on for any `?ssl=true` in the URL and for every host ending in
+`tidbcloud.com`, so a forgotten query parameter cannot be the reason TiDB Cloud
+refuses the connection.
 
 ## API
 
