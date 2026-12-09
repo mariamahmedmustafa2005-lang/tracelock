@@ -1,0 +1,17 @@
+{
+  "name": "tracemind",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TraceMind: the forensic assistant for TraceLock. One chat endpoint, grounded in the case database.",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "mysql2": "^3.15.3"
+  }
+}

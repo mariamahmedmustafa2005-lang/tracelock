@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TraceMind</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">TM</span>
+        <div>
+          <h1>TraceMind</h1>
+          <p>The assistant that reads the case file</p>
+        </div>
+      </div>
+      <span class="badge" id="provider">checking…</span>
+    </header>
+
+    <main>
+      <section class="chat" id="chat" aria-live="polite">
+        <article class="msg assistant">
+          <div class="who">TraceMind</div>
+          <p>Ask about a case, for example <em>what evidence is on TRC-2026-001?</em> Every answer lists the rows it was built from.</p>
+        </article>
+        <div class="suggestions" id="suggestions">
+          <button data-q="What is the status of TRC-2026-001 and what evidence is on it?">Status of TRC-2026-001</button>
+          <button data-q="Which cases are critical?">Critical cases</button>
+          <button data-q="What alerts were raised on TRC-2026-012?">Alerts on TRC-2026-012</button>
+          <button data-q="Tell me about TRC-2026-099">A case that does not exist</button>
+        </div>
+      </section>
+
+      <form class="composer" id="composer">
+        <select id="casePicker" aria-label="Case">
+          <option value="">Any case</option>
+        </select>
+        <textarea id="input" rows="1" placeholder="Ask TraceMind…" autocomplete="off"></textarea>
+        <button type="submit" id="send">Send</button>
+      </form>
+      <p class="hint">Enter sends, Shift+Enter makes a new line. TraceMind answers only from the database.</p>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

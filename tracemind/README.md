@@ -1,0 +1,154 @@
+# TraceMind
+
+TraceMind is the assistant inside TraceLock. You ask it about a case, it reads the
+case rows from the database, and it answers using only those rows. Every answer
+comes with the list of rows it read.
+
+It lives in this folder on purpose. It has its own small server and its own page,
+it talks to the same database as the team's back end, and it can be mounted into
+the team's app later without changing either side.
+
+```
+tracemind/
+  server/
+    config.mjs      reads .env once
+    db.mjs          one MySQL connection pool + a query helper
+    retrieval.mjs   decides which rows answer the question (the important file)
+    prompt.mjs      turns those rows into the system rules + the message for the model
+    llm.mjs         calls Gemini, and writes the answer from the rows when there is no key
+    index.mjs       Express: /api/health, /api/cases, /api/chat
+  public/
+    index.html      the chat page
+    app.js          sends the question, shows the answer and its sources
+    styles.css      TraceLock colours
+  test/
+    smoke.mjs       npm test: checks the answers stay grounded
+```
+
+## How one question flows
+
+```
+page  --POST /api/chat {question, case}-->  index.mjs
+                                              |
+                                        retrieval.mjs
+                                   (SQL: case, evidence, custody,
+                                    alerts, comparisons, logs, notes)
+                                              |
+                                        prompt.mjs
+                                  (rows + rules -> one message)
+                                              |
+                                    llm.mjs  ->  Gemini API
+                                              |
+page  <-- {answer, sources[], meta} ----------+
+```
+
+Three shapes of question are recognised:
+
+1. a case reference is named (`TRC-2026-004`, or chosen in the dropdown): the whole
+   case bundle is read, evidence and alerts included;
+2. a list is asked for (`which cases are critical`, `how many are closed`): the case
+   table is filtered and counted;
+3. anything else: the words are searched across titles, summaries, types and tags.
+
+If the reference does not exist, the answer says so and reads nothing. That path is
+tested, because "invent a case that looks plausible" is the failure that matters.
+
+## Why the answer is grounded
+
+The rules in `prompt.mjs` are the contract:
+
+- answer only from the rows in the message, and say what is missing when they do not
+  contain the answer;
+- cite the reference of every row used, and never cite a reference that was not read;
+- never say or imply that a person is guilty: an alert or a hash difference is a lead,
+  not proof;
+- keep recorded times, imported log times and investigator-entered times apart.
+
+`npm test` checks the parts a machine can check: that a real case returns its evidence,
+that a made-up case returns no rows and no invented evidence, that a "critical cases"
+question returns only critical cases, and that the answer cites nothing that was not read.
+
+## Getting the key (free, about two minutes)
+
+1. Open <https://aistudio.google.com/apikey> and sign in with a Google account.
+2. Accept the terms. A default project and key are created for a new account.
+3. Press **Create API key** if there is no key yet, then **copy** the key.
+4. In this folder, copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
+5. Restart the server. The badge in the top right changes from *Offline mode* to *Gemini*.
+
+The model used is `gemini-4-hydrogen`, the one on the free tier. Change `GEMINI_MODEL`
+in `.env` if you want another one; the list is at
+<https://ai.google.dev/gemini-api/docs/models>. Free-tier limits are shown on your
+AI Studio dashboard.
+
+**Never commit the key.** `.env` is in `.gitignore`. If a key ever lands in a commit,
+revoke it in AI Studio and make a new one.
+
+**Privacy, worth saying in the defence:** on the free tier Google may use the content
+of your requests to improve its products (the pricing page lists "Used to improve our
+products: Yes"). With the seed data that is fine. Do not paste real evidence into a
+free-tier key.
+
+## Running it
+
+Needs Node 20 or newer, and the TraceLock database already loaded
+(`TraceLock-TiDB-Schema-v3.sql`, then `TraceLock-Seed-Data.sql`).
+
+```bash
+cd tracemind
+npm install
+cp .env.example .env      # then put your database URL and key in it
+npm start                 # http://localhost:4001
+```
+
+`npm run dev` restarts on every file change while you are working.
+
+### التشغيل بالعربي
+
+1. نزّلي Node.js من nodejs.org (زرار LTS) لو مش منزّل.
+2. افتحي الـ terminal جوه فولدر `tracemind` واكتبي `npm install`.
+3. اعملي نسخة من `.env.example` باسم `.env`، وحطي فيها:
+   - `DATABASE_URL` بتاع قاعدة البيانات اللي فيها الـ schema والبيانات التجريبية،
+     بالشكل: `mysql://user:password@host:port/tracelock`
+   - `GEMINI_API_KEY` المفتاح اللي جبتيه من Google AI Studio (لو سبتيه فاضي، البرنامج
+     بيشتغل ويجاوب من الداتابيز بدون موديل).
+4. اكتبي `npm start`، وبعدين افتحي `http://localhost:4001`.
+5. لو ظهر في أعلى الصفحة "Offline mode · no API key" يبقى المفتاح مش متقرأ، راجعي `.env`
+   وأعيدي تشغيل السيرفر.
+
+### Running next to the team's stack
+
+TraceMind listens on **4001** so it does not collide with the team's Vite dev server
+(5173) or their API (usually 4000). Both apps point at the same database, so there is
+one copy of the data, not two. Nothing in this folder imports from the team's code and
+nothing in their folder imports from here, which is why it can be built in parallel.
+
+## Mounting it into the team's app later
+
+- Move the `tracemind/server` files under the team's back end, or keep this service and
+  put it behind their API gateway at `/api/tracemind`.
+- Point `public/` at a route in their React app, or keep the page as it is in an iframe.
+- `POST /api/chat` already returns JSON with `answer`, `sources` and `meta`, so the
+  team's UI only needs to render it.
+- Delete the seed data and point `DATABASE_URL` at the real database. No code change.
+
+## API
+
+`POST /api/chat`
+
+```json
+{ "question": "What is the status of TRC-2026-001?", "case": "TRC-2026-001" }
+```
+
+```json
+{
+  "answer": "TRC-2026-001, Ransomware on the head-office file server, is in progress ...",
+  "sources": [{ "table": "cases", "reference": "TRC-2026-001", "label": "..." }],
+  "intent": "case",
+  "meta": { "provider": "gemini", "model": "gemini-4-hydrogen", "rows_read": { "evidence": 4 }, "latency_ms": 812 }
+}
+```
+
+`case` is optional. When it is sent it wins over whatever the question says.
+`GET /api/health` reports whether the database is reachable and whether a key is set.
+`GET /api/cases` returns the list for the dropdown.
