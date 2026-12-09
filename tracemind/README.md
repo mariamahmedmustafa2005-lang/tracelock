@@ -76,10 +76,30 @@ question returns only critical cases, and that the answer cites nothing that was
 4. In this folder, copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
 5. Restart the server. The badge in the top right changes from *Offline mode* to *Gemini*.
 
-The model used is `gemini-4-hydrogen`, the one on the free tier. Change `GEMINI_MODEL`
-in `.env` if you want another one; the list is at
+The model used is `gemini-4-hydrogen`. It is a current model, and both its input and
+its output are free of charge on the free tier, so an AI Studio key is enough; no paid
+plan is needed. Change `GEMINI_MODEL` in `.env` if you want another one; the list is at
 <https://ai.google.dev/gemini-api/docs/models>. Free-tier limits are shown on your
 AI Studio dashboard.
+
+### When Google is busy
+
+`gemini-4-hydrogen` can answer `503 service_unavailable` when demand spikes. That is
+Google's side, not a bad key and not a bad model name. The service handles it in three
+steps, so a busy moment never costs you the answer:
+
+1. wait about a second and try the same model once more;
+2. then try `GEMINI_FALLBACK_MODELS` in order, default `gemini-3.5-flash-lite` then
+   `gemini-3.8-flash`;
+3. if all of them are busy, answer from the rows, exactly as in offline mode.
+
+A wrong key (401) or a refused request (403) is not retried: no other model accepts a
+bad key, so the real message goes straight to the page. When a fallback model answers,
+the answer's note says which model was busy and which one answered.
+
+**بالعربي:** لو جوجل ردّت `503` معناها الموديل مشغول دلوقتي، مش إن المفتاح غلط. البرنامج
+بيستنى ثانية ويجرّب تاني، وبعدين بيجرّب موديل تاني، وبعدين بيجاوب من صفوف الداتابيز. مفتاح
+Google AI Studio كفاية، مش محتاجة خطة مدفوعة.
 
 **Never commit the key.** `.env` is in `.gitignore`. If a key ever lands in a commit,
 revoke it in AI Studio and make a new one.

@@ -101,6 +101,10 @@ app.post('/api/chat', async (req, res) => {
       answer = reply.answer;
       provider = 'gemini';
       model = reply.model;
+      if (reply.attempts && reply.attempts.length) {
+        note = reply.attempts[0].model + ' was busy (' + (reply.attempts[0].status || 'error') +
+          '), so this answer came from ' + reply.model + ' instead.';
+      }
     } catch (error) {
       // A model failure must not lose the retrieved rows: answer from them instead.
       answer = offlineAnswer(result);
@@ -130,7 +134,9 @@ app.post('/api/chat', async (req, res) => {
 const server = app.listen(config.port, () => {
   console.log('TraceMind listening on http://localhost:' + config.port);
   console.log('Database: ' + config.databaseUrl.replace(/:[^:@/]*@/, ':***@'));
-  console.log('Answering with: ' + (hasModel ? 'Gemini ' + config.geminiModel : 'offline mode (no API key)'));
+  console.log('Answering with: ' + (hasModel
+    ? 'Gemini ' + [config.geminiModel, ...config.geminiFallbackModels].join(' -> ')
+    : 'offline mode (no API key)'));
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

@@ -9,6 +9,14 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL || 'mysql://root@127.0.0.1:4000/tracelock',
   geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
   geminiModel: (process.env.GEMINI_MODEL || 'gemini-4-hydrogen').trim(),
+  // Tried in order when the first model is busy (503) or rate limited (429).
+  // Different families on purpose: a demand spike hits one model, not all of them.
+  geminiFallbackModels: (process.env.GEMINI_FALLBACK_MODELS || 'gemini-3.5-flash-lite,gemini-3.8-flash')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean),
+  geminiEndpoint: (process.env.GEMINI_ENDPOINT || 'https://generativelanguage.googleapis.com/v1beta/interactions').trim(),
+  geminiRetryDelayMs: Number(process.env.GEMINI_RETRY_DELAY_MS || 1200),
 };
 
 // Offline mode is a real feature, not an error: with no key the service still
