@@ -5,6 +5,9 @@ import { PAGES, type PageDef } from './app/routes'
 import { useMe } from './app/auth/useMe'
 import { LoginPage } from './pages/Login'
 import { PlaceholderPage } from './pages/Placeholder'
+import { DashboardRoute } from './pages/Dashboard'
+import { CasesRoute } from './pages/Cases'
+import { CaseDetailRoute } from './pages/CaseDetail'
 import { NotFoundPage } from './pages/NotFound'
 
 /**
@@ -43,9 +46,9 @@ export function App() {
     <Routes>
       <Route path={PAGES.login.path} element={<LoginPage />} />
 
-      <Route path={PAGES.dashboard.path} element={<PageRoute page={PAGES.dashboard} mockTable />} />
-      <Route path={PAGES.cases.path} element={<PageRoute page={PAGES.cases} />} />
-      <Route path={PAGES.caseDetail.path} element={<PageRoute page={PAGES.caseDetail} />} />
+      <Route path={PAGES.dashboard.path} element={<DashboardRoute />} />
+      <Route path={PAGES.cases.path} element={<CasesRoute />} />
+      <Route path={PAGES.caseDetail.path} element={<CaseDetailRoute />} />
       <Route path={PAGES.evidence.path} element={<PageRoute page={PAGES.evidence} />} />
       <Route path={PAGES.evidenceRecord.path} element={<PageRoute page={PAGES.evidenceRecord} />} />
       <Route path={PAGES.compare.path} element={<PageRoute page={PAGES.compare} />} />
@@ -64,3 +67,4 @@ export function App() {
     </Routes>
   )
 }
+
