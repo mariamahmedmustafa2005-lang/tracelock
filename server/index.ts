@@ -49,6 +49,7 @@ if (mode === 'demo') {
   const { custodyRouter } = await import('./routes/custody.js')
   const { comparisonsRouter } = await import('./routes/comparisons.js')
   const { reportsRouter } = await import('./routes/reports.js')
+  const { pack06Router } = await import('./routes/pack06.js')
   const { appendAuditLog } = await import('./helpers.js')
   const { tx, wrap } = await import('./common.js')
   const { createPack02Router } = await import('./pack02-api.mjs')
@@ -72,7 +73,7 @@ if (mode === 'demo') {
     }),
   )
 
-  app.use('/api', evidenceRouter, custodyRouter, comparisonsRouter, reportsRouter)
+  app.use('/api', evidenceRouter, custodyRouter, comparisonsRouter, reportsRouter, pack06Router)
 
   // Packs 02 and 05 are mounted with the same pieces Mariam owns: the signed-in
   // user, the pool, and the audit chain. Without these each falls back to its own
