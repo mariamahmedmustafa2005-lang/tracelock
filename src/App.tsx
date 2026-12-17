@@ -5,6 +5,8 @@ import { PAGES, type PageDef } from './app/routes'
 import { useMe } from './app/auth/useMe'
 import { LoginPage } from './pages/Login'
 import { PlaceholderPage } from './pages/Placeholder'
+import { LogsRoute } from './pages/Logs'
+import { TimelineRoute } from './pages/Timeline'
 import { DashboardRoute } from './pages/Dashboard'
 import { CasesRoute } from './pages/Cases'
 import { CaseDetailRoute } from './pages/CaseDetail'
@@ -75,8 +77,8 @@ export function App() {
       <Route path={PAGES.traceMind.path} element={<TraceMindRoute />} />
 
       {/* not merged yet */}
-      <Route path={PAGES.logs.path} element={<PageRoute page={PAGES.logs} />} />
-      <Route path={PAGES.timeline.path} element={<PageRoute page={PAGES.timeline} />} />
+      <Route path={PAGES.logs.path} element={<LogsRoute />} />
+      <Route path={PAGES.timeline.path} element={<TimelineRoute />} />
       <Route path={PAGES.map.path} element={<PageRoute page={PAGES.map} />} />
       <Route path={PAGES.notifications.path} element={<PageRoute page={PAGES.notifications} />} />
       <Route path={PAGES.settings.path} element={<PageRoute page={PAGES.settings} />} />

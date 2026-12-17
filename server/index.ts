@@ -31,7 +31,9 @@ const mode = detectMode()
 
 const app = express()
 app.disable('x-powered-by')
-app.use(express.json({ limit: '2mb' }))
+// Pack 05 posts the text of a log file (up to 20 MB) as JSON, so the parser
+// limit is raised for it. Every other body in the app is far smaller.
+app.use(express.json({ limit: '25mb' }))
 
 app.get('/api/health', (_req, res) => res.json({ data: { mode, up: true, at: new Date().toISOString() } }))
 
@@ -50,6 +52,7 @@ if (mode === 'demo') {
   const { appendAuditLog } = await import('./helpers.js')
   const { tx, wrap } = await import('./common.js')
   const { createPack02Router } = await import('./pack02-api.mjs')
+  const { createPack05Router } = await import('./pack05-api.mjs')
 
   app.use('/api', liveSession)
 
@@ -71,31 +74,31 @@ if (mode === 'demo') {
 
   app.use('/api', evidenceRouter, custodyRouter, comparisonsRouter, reportsRouter)
 
-  // Pack 02's API file, mounted and given the pieces Mariam owns: the signed-in
-  // user, the pool, and the audit chain. Without these it falls back to its own
+  // Packs 02 and 05 are mounted with the same pieces Mariam owns: the signed-in
+  // user, the pool, and the audit chain. Without these each falls back to its own
   // DATABASE_URL pool and req.user.
-  app.use(
-    '/api',
-    createPack02Router({
-      currentUser: (req: Request) => (req as any).user ?? null,
-      query: (sql: string, params: unknown[] = []) =>
-        pool.query(sql, params).then(([rows]: any) => rows),
-      pool: { getConnection: () => pool.getConnection() },
-      writeAudit: (entry: any) =>
-        entry.actor_user_id
-          ? tx((connection) =>
-              appendAuditLog(connection, {
-                userId: entry.actor_user_id,
-                action: entry.action,
-                table: entry.target_table ?? undefined,
-                targetId: entry.target_id ?? undefined,
-                caseId: entry.case_id ?? undefined,
-                metadata: { ...(entry.metadata ?? {}), ip: entry.ip_address ?? null },
-              }),
-            )
-          : Promise.resolve(),
-    }),
-  )
+  const packDeps = {
+    currentUser: (req: Request) => (req as any).user ?? null,
+    query: (sql: string, params: unknown[] = []) =>
+      pool.query(sql, params).then(([rows]: any) => rows),
+    pool: { getConnection: () => pool.getConnection() },
+    writeAudit: (entry: any) =>
+      entry.actor_user_id
+        ? tx((connection) =>
+            appendAuditLog(connection, {
+              userId: entry.actor_user_id,
+              action: entry.action,
+              table: entry.target_table ?? undefined,
+              targetId: entry.target_id ?? undefined,
+              caseId: entry.case_id ?? undefined,
+              metadata: { ...(entry.metadata ?? {}), ip: entry.ip_address ?? null },
+            }),
+          )
+        : Promise.resolve(),
+  }
+
+  app.use('/api', createPack02Router(packDeps))
+  app.use('/api', createPack05Router(packDeps))
 }
 
 // TraceMind - Mariam's own assistant, mounted into the same process so it shares
