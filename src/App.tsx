@@ -9,6 +9,8 @@ import { DashboardRoute } from './pages/Dashboard'
 import { CasesRoute } from './pages/Cases'
 import { CaseDetailRoute } from './pages/CaseDetail'
 import { NotFoundPage } from './pages/NotFound'
+import { LogsRoute } from './pages/Logs'
+import { TimelineRoute } from './pages/Timeline'
 
 /**
  * The route table. Each line ties one fixed path from src/app/routes.ts to a
@@ -53,8 +55,8 @@ export function App() {
       <Route path={PAGES.evidenceRecord.path} element={<PageRoute page={PAGES.evidenceRecord} />} />
       <Route path={PAGES.compare.path} element={<PageRoute page={PAGES.compare} />} />
       <Route path={PAGES.custody.path} element={<PageRoute page={PAGES.custody} />} />
-      <Route path={PAGES.logs.path} element={<PageRoute page={PAGES.logs} />} />
-      <Route path={PAGES.timeline.path} element={<PageRoute page={PAGES.timeline} />} />
+      <Route path={PAGES.logs.path} element={<LogsRoute />} />
+      <Route path={PAGES.timeline.path} element={<TimelineRoute />} />
       <Route path={PAGES.map.path} element={<PageRoute page={PAGES.map} />} />
       <Route path={PAGES.reports.path} element={<PageRoute page={PAGES.reports} />} />
       <Route path={PAGES.traceMind.path} element={<PageRoute page={PAGES.traceMind} />} />
