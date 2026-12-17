@@ -88,6 +88,8 @@ create table if not exists cases (
                  not null default 'open',
   lead_user_id   char(36)    null,
   summary        text        null,
+  client_name    varchar(160) null,
+  client_contact varchar(180) null,
   findings       json        not null,
   tags           json        not null,
   opened_at      datetime(6) not null default current_timestamp(6),

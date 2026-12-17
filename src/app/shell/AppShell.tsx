@@ -18,7 +18,7 @@ export interface Crumb {
  * A page never builds its own sidebar. It renders <AppShell crumbs={[...]}>.
  */
 export function AppShell({ crumbs = [], children }: { crumbs?: Crumb[]; children: ReactNode }) {
-  const { user, can, signOut } = useMe()
+  const { user, can, signOut, mode } = useMe()
   const { theme, toggle } = useTheme()
   const toast = useToast()
   const navigate = useNavigate()
@@ -123,6 +123,19 @@ export function AppShell({ crumbs = [], children }: { crumbs?: Crumb[]; children
               }}
             />
           </div>
+
+          {mode === 'demo' ? (
+            <span
+              className="tl-chip-mode demo"
+              title="Demo mode: the API keeps every record in memory and resets it when it restarts."
+            >
+              Demo mode
+            </span>
+          ) : mode === 'live' ? (
+            <span className="tl-chip-mode" title="Reading the real database.">
+              Live database
+            </span>
+          ) : null}
 
           <button type="button" className="tl-icon-btn" onClick={toggle} aria-label="Switch theme" title="Switch theme">
             {theme === 'dark' ? '☀' : '☾'}

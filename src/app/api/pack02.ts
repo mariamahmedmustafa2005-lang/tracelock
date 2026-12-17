@@ -64,6 +64,9 @@ export interface CaseRow {
   lead: string
   evidenceCount: number
   updatedAt: string
+  /** The client columns on `cases`. Null on most cases; the form leaves them empty. */
+  clientName?: string | null
+  clientContact?: string | null
 }
 
 export interface DashboardActivity {
@@ -239,7 +242,22 @@ export function loadCases(userId: string | undefined, query: CaseListQuery): Pro
   if (query.sort) search.set('sort', query.sort)
   search.set('page', String(query.page ?? 1))
   search.set('pageSize', String(query.pageSize ?? PAGE_SIZE))
-  return ask(`/cases?${search.toString()}`, () => demoCaseList(userId, query))
+
+  // A list answer is { data: rows, meta: { page, pageSize, total } }: the rows
+  // and the counts arrive together, so both are read here. With no server the
+  // seed records fill the same shape.
+  return api
+    .page<CaseRow>(`/cases?${search.toString()}`)
+    .then((page) => ({
+      data: {
+        rows: page.data,
+        page: page.meta.page,
+        pageSize: page.meta.pageSize,
+        total: page.meta.total,
+      },
+      live: true,
+    }))
+    .catch(() => ({ data: demoCaseList(userId, query), live: false }))
 }
 
 export function loadCase(userId: string | undefined, reference: string): Promise<Loaded<CaseDetailData | null>> {
@@ -281,6 +299,8 @@ export const createCase = (payload: {
   caseType: string
   priority: CasePriority
   description: string
+  clientName: string
+  clientContact: string
 }) => api.post<{ reference: string }>('/cases', payload)
 
 export const updateCase = (reference: string, payload: Record<string, unknown>) =>

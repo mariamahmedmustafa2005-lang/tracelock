@@ -8,13 +8,22 @@ import { PlaceholderPage } from './pages/Placeholder'
 import { DashboardRoute } from './pages/Dashboard'
 import { CasesRoute } from './pages/Cases'
 import { CaseDetailRoute } from './pages/CaseDetail'
+import { EvidenceVaultRoute } from './pages/EvidenceVault'
+import { EvidenceRecordRoute } from './pages/EvidenceRecord'
+import { CustodyRoute } from './pages/Custody'
+import { CompareRoute } from './pages/Compare'
+import { ReportsRoute } from './pages/Reports'
+import { TraceMindRoute } from './pages/TraceMind'
 import { NotFoundPage } from './pages/NotFound'
-import { LogsRoute } from './pages/Logs'
-import { TimelineRoute } from './pages/Timeline'
 
 /**
  * The route table. Each line ties one fixed path from src/app/routes.ts to a
- * component. When a real page is ready, swap PlaceholderPage for it here.
+ * component.
+ *
+ * Merged so far: Dashboard, Cases, Case detail (pack 02); Evidence Vault,
+ * Evidence record, Chain of Custody (pack 03); File Comparison and Reports
+ * (pack 04); TraceMind. Everything else is still the shared PlaceholderPage, so
+ * the paths and names are reserved and reachable before pack 05 and 06 land.
  */
 
 function NoAccess({ page }: { page: PageDef }) {
@@ -48,18 +57,27 @@ export function App() {
     <Routes>
       <Route path={PAGES.login.path} element={<LoginPage />} />
 
+      {/* pack 02: dashboard, cases, case detail */}
       <Route path={PAGES.dashboard.path} element={<DashboardRoute />} />
       <Route path={PAGES.cases.path} element={<CasesRoute />} />
       <Route path={PAGES.caseDetail.path} element={<CaseDetailRoute />} />
-      <Route path={PAGES.evidence.path} element={<PageRoute page={PAGES.evidence} />} />
-      <Route path={PAGES.evidenceRecord.path} element={<PageRoute page={PAGES.evidenceRecord} />} />
-      <Route path={PAGES.compare.path} element={<PageRoute page={PAGES.compare} />} />
-      <Route path={PAGES.custody.path} element={<PageRoute page={PAGES.custody} />} />
-      <Route path={PAGES.logs.path} element={<LogsRoute />} />
-      <Route path={PAGES.timeline.path} element={<TimelineRoute />} />
+
+      {/* pack 03: evidence vault, evidence record, chain of custody */}
+      <Route path={PAGES.evidence.path} element={<EvidenceVaultRoute />} />
+      <Route path={PAGES.evidenceRecord.path} element={<EvidenceRecordRoute />} />
+      <Route path={PAGES.custody.path} element={<CustodyRoute />} />
+
+      {/* pack 04: file comparison, reports */}
+      <Route path={PAGES.compare.path} element={<CompareRoute />} />
+      <Route path={PAGES.reports.path} element={<ReportsRoute />} />
+
+      {/* TraceMind: Mariam's assistant, mounted from tracemind/ */}
+      <Route path={PAGES.traceMind.path} element={<TraceMindRoute />} />
+
+      {/* not merged yet */}
+      <Route path={PAGES.logs.path} element={<PageRoute page={PAGES.logs} />} />
+      <Route path={PAGES.timeline.path} element={<PageRoute page={PAGES.timeline} />} />
       <Route path={PAGES.map.path} element={<PageRoute page={PAGES.map} />} />
-      <Route path={PAGES.reports.path} element={<PageRoute page={PAGES.reports} />} />
-      <Route path={PAGES.traceMind.path} element={<PageRoute page={PAGES.traceMind} />} />
       <Route path={PAGES.notifications.path} element={<PageRoute page={PAGES.notifications} />} />
       <Route path={PAGES.settings.path} element={<PageRoute page={PAGES.settings} />} />
       <Route path={PAGES.users.path} element={<PageRoute page={PAGES.users} />} />
@@ -69,4 +87,3 @@ export function App() {
     </Routes>
   )
 }
-

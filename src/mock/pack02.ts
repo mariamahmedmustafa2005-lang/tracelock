@@ -35,6 +35,9 @@ export interface DemoCase {
   leadId: string | null
   leadName: string
   summary: string
+  /** Null or absent on most seeded cases: both fields are optional on the form. */
+  clientName?: string | null
+  clientContact?: string | null
   tags: string[]
   openedAt: string
   closedAt: string | null
@@ -103,10 +106,12 @@ export const DEMO_USERS: DemoUser[] = [
 export const DEMO_CASES: DemoCase[] = [
   { id: "f754827a-3e5d-51c8-8067-5ff788b11fe6", reference: "TRC-2026-001", title: "Ransomware on the head-office file server", caseType: "Ransomware", priority: "Critical", status: "In Progress",
     leadId: "858dbaf3-6483-5d9f-b2d7-d4703de7a3ff", leadName: "Dana Reyes", summary: "Shares on FS-01 renamed to .lockd and a ransom note left in every root folder. Backups were reachable from the same server account.", tags: ["ransomware","server","backup"],
-    openedAt: "2026-11-12 06:40", closedAt: null, updatedAt: "2026-11-12 06:40", deletedAt: null },
+    openedAt: "2026-11-12 06:40", closedAt: null, updatedAt: "2026-11-12 06:40", deletedAt: null,
+    clientName: "Nile Delta Foods", clientContact: "security@niledelta.example" },
   { id: "97b15d7c-a3ac-5056-bb02-bf6e3d4cabcd", reference: "TRC-2026-002", title: "Customer list offered for sale after a CRM export", caseType: "Data exfiltration", priority: "High", status: "Under Review",
     leadId: "84c4906f-c25b-51d6-9f03-0604bcef891d", leadName: "Omar Haddad", summary: "A 41,000-row customer export left the CRM on a Friday evening and appeared on a forum the next week.", tags: ["exfiltration","crm","customer-data"],
-    openedAt: "2026-11-18 09:15", closedAt: null, updatedAt: "2026-11-18 09:15", deletedAt: null },
+    openedAt: "2026-11-18 09:15", closedAt: null, updatedAt: "2026-11-18 09:15", deletedAt: null,
+    clientName: "Cairo Retail Group", clientContact: "+20 100 555 0142" },
   { id: "04020a5d-323f-549d-b04f-0d98f4fe9074", reference: "TRC-2026-003", title: "Phishing wave against the finance team", caseType: "Phishing", priority: "Medium", status: "Open",
     leadId: "fa8e5fec-5198-5245-8dd1-4449082479ed", leadName: "Lina Farouk", summary: "Nine finance mailboxes received the same payment-redirect message from a spoofed supplier address.", tags: ["phishing","finance"],
     openedAt: "2026-12-02 11:05", closedAt: null, updatedAt: "2026-12-02 11:05", deletedAt: null },
@@ -115,7 +120,8 @@ export const DEMO_CASES: DemoCase[] = [
     openedAt: "2026-10-27 14:20", closedAt: null, updatedAt: "2026-10-27 14:20", deletedAt: null },
   { id: "52c3acf9-ef55-53bd-bfcd-c4cd446ffc01", reference: "TRC-2026-005", title: "Payroll register edited before the November run", caseType: "Other", priority: "High", status: "Closed",
     leadId: "4e59ae82-39bf-5b1d-b0d2-2d48381be32b", leadName: "Yousef Amin", summary: "One bank account in the payroll register was replaced two days before the run. The payment was stopped in time.", tags: ["payroll","insider"],
-    openedAt: "2026-10-05 08:50", closedAt: "2026-11-02 16:10", updatedAt: "2026-11-02 16:10", deletedAt: null },
+    openedAt: "2026-10-05 08:50", closedAt: "2026-11-02 16:10", updatedAt: "2026-11-02 16:10", deletedAt: null,
+    clientName: "Delta Textiles", clientContact: "hr@deltatextiles.example" },
   { id: "b871320c-daef-5f7c-a8b6-c17de39f2802", reference: "TRC-2026-006", title: "USB drive used to copy accounting files", caseType: "Data exfiltration", priority: "Medium", status: "Open",
     leadId: "4e59ae82-39bf-5b1d-b0d2-2d48381be32b", leadName: "Yousef Amin", summary: "A USB drive was mounted on the accounting laptop and 1,180 files were copied in eleven minutes.", tags: ["usb","accounting"],
     openedAt: "2026-12-06 13:35", closedAt: null, updatedAt: "2026-12-06 13:35", deletedAt: null },
@@ -124,7 +130,8 @@ export const DEMO_CASES: DemoCase[] = [
     openedAt: "2026-09-21 10:10", closedAt: null, updatedAt: "2026-09-21 10:10", deletedAt: null },
   { id: "5cbf9dd1-db31-5390-86cf-e3ff281c81e4", reference: "TRC-2026-008", title: "Card-stealing malware on the shop terminals", caseType: "Other", priority: "Critical", status: "Closed",
     leadId: "858dbaf3-6483-5d9f-b2d7-d4703de7a3ff", leadName: "Dana Reyes", summary: "Memory-scraping malware found on three point-of-sale terminals in the Cairo shop.", tags: ["malware","pos","payments"],
-    openedAt: "2026-07-14 07:30", closedAt: "2026-08-19 12:00", updatedAt: "2026-08-19 12:00", deletedAt: null },
+    openedAt: "2026-07-14 07:30", closedAt: "2026-08-19 12:00", updatedAt: "2026-08-19 12:00", deletedAt: null,
+    clientName: "Zahra Pharmacies", clientContact: "+20 122 555 0188" },
   { id: "49ce9129-5956-51c7-aa25-d48cab14d630", reference: "TRC-2026-009", title: "Mailbox forwarding set up before a resignation", caseType: "Policy violation", priority: "Medium", status: "In Progress",
     leadId: "90b7c799-93b1-5027-9887-d6d2f5fe71ef", leadName: "Nadia Salem", summary: "A hidden forwarding rule sent every inbound message to a personal address for nineteen days.", tags: ["email","insider","policy"],
     openedAt: "2026-11-24 15:45", closedAt: null, updatedAt: "2026-11-24 15:45", deletedAt: null },
@@ -142,7 +149,8 @@ export const DEMO_CASES: DemoCase[] = [
     openedAt: "2026-12-01 10:40", closedAt: null, updatedAt: "2026-12-01 10:40", deletedAt: null },
   { id: "6e374e34-0247-5768-b446-23f7260f3ab8", reference: "TRC-2026-014", title: "Ransomware on the Alexandria branch NAS", caseType: "Ransomware", priority: "High", status: "In Progress",
     leadId: "90b7c799-93b1-5027-9887-d6d2f5fe71ef", leadName: "Nadia Salem", summary: "The branch NAS encrypted overnight. The same note text as the July shop incident.", tags: ["ransomware","nas","branch"],
-    openedAt: "2026-08-30 05:55", closedAt: null, updatedAt: "2026-08-30 05:55", deletedAt: null },
+    openedAt: "2026-08-30 05:55", closedAt: null, updatedAt: "2026-08-30 05:55", deletedAt: null,
+    clientName: "Alexandria Shipping Co.", clientContact: "it@alexshipping.example" },
   { id: "10b6ba06-2ed8-583a-bccc-4e4dd123c1b9", reference: "TRC-2026-015", title: "Data leaving the lab network over DNS", caseType: "Data exfiltration", priority: "High", status: "Open",
     leadId: "84c4906f-c25b-51d6-9f03-0604bcef891d", leadName: "Omar Haddad", summary: "One lab workstation sent 60,000 TXT queries to a single domain over two nights.", tags: ["dns","exfiltration","lab"],
     openedAt: "2026-12-07 16:25", closedAt: null, updatedAt: "2026-12-07 16:25", deletedAt: null },

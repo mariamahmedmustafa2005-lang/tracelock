@@ -1,3 +1,57 @@
+# TraceLock
+
+المشروع كله في فولدر واحد: صفحتنا (Cases / Dashboard / Case detail)، صفحات الأدلة
+(Evidence Vault / Evidence record / Chain of Custody)، صفحات المقارنة والتقارير
+(File Comparison / Reports)، و TraceMind - كلهم جوّه نفس الشل ونفس السيرفر.
+كل التفاصيل اللي محتاجة تتغيّر موجودة في `MERGE-NOTES.md`.
+
+## Run it (two commands, no database needed)
+
+```bash
+npm install
+npm run dev
+```
+
+That starts the API on port 3001 and the app on <http://localhost:5173>. With no
+`.env` the app runs in **demo mode**: the API keeps every record in memory, so all
+pages work and every flow (upload, download, re-check, create a case, add a note,
+compare two files, build and finalise a report, ask TraceMind) really works - and
+resets when the API restarts. The top bar shows a
+**Demo mode** chip while that is true.
+
+```bash
+npm run build    # type-checks the front end and the server, then builds dist/
+npm start        # one process: API + the built app on http://localhost:3001
+npm run seed     # live mode only: twelve evidence records with real bytes
+```
+
+To use the real TiDB database, copy `.env.example` to `.env` and fill it in; the
+same app then runs against the database (`npm run db:load` first). See
+`MERGE-NOTES.md` section 3.
+
+## Pages in this build
+
+| Page | Path | From |
+|---|---|---|
+| Dashboard | `/` | pack 02 |
+| Cases | `/cases` | pack 02 |
+| Case detail | `/cases/:caseRef` | pack 02 |
+| Evidence Vault | `/evidence` | pack 03 |
+| Evidence record | `/evidence/:evidenceRef` | pack 03 |
+| Chain of Custody | `/custody` | pack 03 |
+| File Comparison | `/compare` | pack 04 |
+| Reports | `/reports` | pack 04 |
+| TraceMind | `/tracemind` | TraceMind (`tracemind/`, mounted at `/api/tracemind`) |
+
+Everything else (Log Analysis, Investigation Timeline, Relationship Map, Settings,
+Users, Help) is still the shared placeholder page: the path and the name are
+reserved and reachable.
+
+Sign in at `/login` with any of the four demo accounts (password `trace123`). The
+sign-in is temporary scaffolding - `MERGE-NOTES.md` section 1b says what replaces it.
+
+---
+
 # TraceLock Starter
 
 ده المشروع الأساسي اللي كلنا هنبني صفحتنا جواه. شغّليه على جهازك، هتلاقي التطبيق بيفتح في المتصفح، وفيه القائمة والشريط اللي فوق والألوان، وكل صفحة من صفحاتنا موجودة باسمها ومسارها بس لسه فاضية.

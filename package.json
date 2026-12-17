@@ -1,25 +1,37 @@
 {
-  "name": "tracelock-starter",
+  "name": "tracelock",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc -b && vite build && npm run typecheck:server",
+    "typecheck:server": "tsc -p tsconfig.server.json",
+    "start": "tsx server/index.ts",
+    "seed": "tsx server/seed.ts",
     "db:check": "node db/load.mjs --check",
     "db:load": "node db/load.mjs"
   },
   "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.11",
+    "@types/node": "^22.7.4",
     "@types/react": "^18.3.10",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.2",
-    "mysql2": "^3.26.4",
+    "concurrently": "^8.2.2",
+    "tsx": "^4.19.0",
     "typescript": "^5.6.2",
     "vite": "^5.4.8"
   }

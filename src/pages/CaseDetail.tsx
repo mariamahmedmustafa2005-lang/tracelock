@@ -23,6 +23,9 @@ import {
   type CaseDetailData,
 } from '../app/api/pack02'
 import { demoUserByName, type CasePriority, type DemoEvidence, type DemoMember, type DemoNote } from '../mock/pack02'
+import { reportApi, type ReportRow } from '../app/api/pack04'
+import { bytes, when } from '../app/format'
+import { SourceNote } from '../app/SourceNote'
 import { CaseEditModal, type CaseEditValues } from './CaseEditModal'
 
 /**
@@ -47,12 +50,6 @@ const EVIDENCE_TONE: Record<string, Tone> = {
   Processing: 'warn',
   Analyzed: 'success',
   'Integrity flag': 'danger',
-}
-
-function bytes(value: number): string {
-  if (value < 1024) return `${value} B`
-  if (value < 1024 * 1024) return `${Math.round(value / 1024)} KB`
-  return `${(value / (1024 * 1024)).toFixed(1)} MB`
 }
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
@@ -83,6 +80,7 @@ export function CaseDetailPage() {
   const [evidence, setEvidence] = useState<DemoEvidence[] | null>(null)
   const [notes, setNotes] = useState<DemoNote[] | null>(null)
   const [members, setMembers] = useState<DemoMember[] | null>(null)
+  const [reports, setReports] = useState<ReportRow[] | null>(null)
   const [noteBody, setNoteBody] = useState('')
   const [savingNote, setSavingNote] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
@@ -93,6 +91,7 @@ export function CaseDetailPage() {
     setEvidence(null)
     setNotes(null)
     setMembers(null)
+    setReports(null)
     loadCase(seedUserId, caseRef).then((loaded) => {
       if (alive) setState({ detail: loaded.data, live: loaded.live, loading: false })
     })
@@ -113,10 +112,18 @@ export function CaseDetailPage() {
     if (tab === 'Team' && members === null) {
       loadCaseMembers(caseRef).then((loaded) => alive && setMembers(loaded.data))
     }
+    // The Reports tab asks the reports module for the same list its own page
+    // shows. A role without report.write gets a one-line note instead.
+    if (tab === 'Reports' && reports === null) {
+      reportApi
+        .list({ caseRef, pageSize: 20 })
+        .then((page) => alive && setReports(page.data))
+        .catch(() => alive && setReports([]))
+    }
     return () => {
       alive = false
     }
-  }, [tab, caseRef, evidence, notes, members])
+  }, [tab, caseRef, evidence, notes, members, reports])
 
   const detail = state.detail
 
@@ -164,7 +171,11 @@ export function CaseDetailPage() {
   }
 
   const evidenceColumns: Column<DemoEvidence>[] = [
-    { key: 'reference', label: 'Evidence' },
+    {
+      key: 'reference',
+      label: 'Evidence',
+      render: (item) => <Link to={`${PAGES.evidence.path}/${item.reference}`}>{item.reference}</Link>,
+    },
     {
       key: 'fileName',
       label: 'File',
@@ -177,7 +188,7 @@ export function CaseDetailPage() {
     },
     { key: 'kind', label: 'Type' },
     { key: 'sizeBytes', label: 'Size', render: (item) => bytes(item.sizeBytes) },
-    { key: 'uploadedAt', label: 'Uploaded' },
+    { key: 'uploadedAt', label: 'Uploaded', render: (item) => when(item.uploadedAt) },
     { key: 'uploadedByName', label: 'Uploader' },
     {
       key: 'sha256',
@@ -209,6 +220,8 @@ export function CaseDetailPage() {
     priority: row.priority,
     status: row.status,
     description: row.summary,
+    clientName: row.clientName ?? '',
+    clientContact: row.clientContact ?? '',
   }
 
   return (
@@ -222,9 +235,9 @@ export function CaseDetailPage() {
           </button>
         ) : null}
         {can('report.write') ? (
-          <button type="button" className="tl-btn" onClick={nameOnly(PAGES.reports.name)}>
-            Export
-          </button>
+          <Link className="tl-btn" to={`${PAGES.reports.path}?case=${encodeURIComponent(row.reference)}`}>
+            Build a report
+          </Link>
         ) : null}
       </PageHead>
 
@@ -249,7 +262,8 @@ export function CaseDetailPage() {
               <Fact label="Status" value={<StatusBadge tone={toneForStatus(row.status)}>{row.status}</StatusBadge>} />
               <Fact label="Priority" value={<StatusBadge tone={PRIORITY_TONE[row.priority]}>{row.priority}</StatusBadge>} />
               <Fact label="Lead investigator" value={row.leadName || 'Not set'} />
-              <Fact label="Client contact" value={<span className="tl-muted">Not in the schema yet</span>} />
+              <Fact label="Client" value={row.clientName || <span className="tl-muted">Not set</span>} />
+              <Fact label="Client contact" value={row.clientContact || <span className="tl-muted">Not set</span>} />
               <Fact label="Evidence records" value={detail.evidenceRecords} />
               <Fact label="Open alerts" value={detail.openAlerts} />
             </div>
@@ -279,15 +293,15 @@ export function CaseDetailPage() {
           <section className="tl-card">
             <h2 className="tl-card-title">Where to next</h2>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.evidence.name)}>
+              <Link className="tl-btn" to={PAGES.evidence.path + '?caseRef=' + encodeURIComponent(row.reference)}>
                 Open {PAGES.evidence.name}
-              </button>
+              </Link>
               <button type="button" className="tl-btn" onClick={nameOnly(PAGES.timeline.name)}>
                 Open {PAGES.timeline.name}
               </button>
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.reports.name)}>
+              <Link className="tl-btn" to={`${PAGES.reports.path}?case=${encodeURIComponent(row.reference)}`}>
                 Report builder
-              </button>
+              </Link>
             </div>
           </section>
         </div>
@@ -301,18 +315,18 @@ export function CaseDetailPage() {
             <p className="tl-small tl-muted">Loading rows…</p>
           ) : evidence.length === 0 ? (
             <Empty title="No evidence yet" sub="Upload the first file from the Evidence Vault.">
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.evidence.name)}>
+              <Link className="tl-btn" to={PAGES.evidence.path}>
                 Open {PAGES.evidence.name}
-              </button>
+              </Link>
             </Empty>
           ) : (
             <>
               <Table columns={evidenceColumns} rows={evidence.slice(0, 10)} getKey={(item) => item.reference} />
               <p className="tl-small tl-muted" style={{ marginTop: 8 }}>
                 Showing {Math.min(10, evidence.length)} of {evidence.length}.{' '}
-                <button type="button" className="tl-btn small" onClick={nameOnly(PAGES.evidence.name)}>
+                <Link className="tl-btn small" to={PAGES.evidence.path + '?caseRef=' + encodeURIComponent(row.reference)}>
                   {PAGES.evidence.name}
-                </button>
+                </Link>
               </p>
             </>
           )}
@@ -377,11 +391,63 @@ export function CaseDetailPage() {
         <section className="tl-card">
           <h2 className="tl-card-title">Reports</h2>
           <p className="tl-card-sub">Reports attached to this case, with status Draft or Final.</p>
-          <Empty title="No reports yet" sub="The reports module fills this tab.">
-            <button type="button" className="tl-btn" onClick={nameOnly(PAGES.reports.name)}>
-              {PAGES.reports.name}
-            </button>
-          </Empty>
+          {reports === null ? (
+            <p className="tl-small tl-muted">Loading rows...</p>
+          ) : reports.length === 0 ? (
+            <Empty
+              title="No reports yet"
+              sub={
+                can('report.write')
+                  ? 'The report builder on the Reports page fills this tab.'
+                  : 'The report builder belongs to the reports module, and your role does not include it.'
+              }
+            >
+              {can('report.write') ? (
+                <Link className="tl-btn" to={`${PAGES.reports.path}?case=${encodeURIComponent(row.reference)}`}>
+                  {PAGES.reports.name}
+                </Link>
+              ) : null}
+            </Empty>
+          ) : (
+            <>
+              <div className="tl-table-wrap">
+                <table className="tl-table">
+                  <thead>
+                    <tr>
+                      {['Report', 'Title', 'Status', 'Sections', 'Created', 'Finalised'].map((head) => (
+                        <th key={head}>{head}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reports.map((item) => (
+                      <tr key={item.id}>
+                        <td className="tl-mono-small">{item.reference}</td>
+                        <td>{item.title}</td>
+                        <td>
+                          <StatusBadge tone={item.status === 'final' ? 'success' : 'warn'}>
+                            {item.status === 'final' ? 'Final' : 'Draft'}
+                          </StatusBadge>
+                        </td>
+                        <td>{item.sectionCount ?? 0}</td>
+                        <td className="tl-small tl-muted">{item.createdAt.slice(0, 16).replace('T', ' ')}</td>
+                        <td className="tl-small tl-muted">
+                          {item.finalisedAt ? `${item.finalisedBy} - ${item.finalisedAt.slice(0, 16).replace('T', ' ')}` : 'Not final'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {can('report.write') ? (
+                <p style={{ marginBottom: 0 }}>
+                  <Link className="tl-btn small" to={`${PAGES.reports.path}?case=${encodeURIComponent(row.reference)}`}>
+                    Open {PAGES.reports.name}
+                  </Link>
+                </p>
+              ) : null}
+            </>
+          )}
         </section>
       ) : null}
 
@@ -399,11 +465,7 @@ export function CaseDetailPage() {
         </section>
       ) : null}
 
-      <p className="tl-small tl-muted" style={{ marginTop: 12 }}>
-        {state.live
-          ? 'Reading /api/cases/' + row.reference + '.'
-          : 'Demo records from the database seed. Start the API and this screen reads /api/cases/' + row.reference + '.'}
-      </p>
+      <SourceNote path={'/api/cases/' + row.reference} />
 
       <CaseEditModal
         open={editOpen}

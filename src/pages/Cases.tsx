@@ -29,6 +29,7 @@ import {
   type CaseListPage,
   type CaseRow,
 } from '../app/api/pack02'
+import { SourceNote } from '../app/SourceNote'
 import { demoUserByName, type CasePriority, type CaseStatus } from '../mock/pack02'
 import { CaseEditModal, type CaseEditValues } from './CaseEditModal'
 
@@ -59,6 +60,8 @@ interface FormState {
   priority: CasePriority
   description: string
   status: CaseStatus
+  clientName: string
+  clientContact: string
 }
 
 const EMPTY_FORM: FormState = {
@@ -67,6 +70,8 @@ const EMPTY_FORM: FormState = {
   priority: 'Medium',
   description: '',
   status: 'Open',
+  clientName: '',
+  clientContact: '',
 }
 
 export function CasesPage() {
@@ -149,6 +154,8 @@ export function CasesPage() {
       caseType: row.caseType,
       priority: row.priority,
       status: row.status,
+      clientName: row.clientName ?? '',
+      clientContact: row.clientContact ?? '',
     })
     setFieldErrors({})
     setFormError('')
@@ -195,6 +202,8 @@ export function CasesPage() {
         caseType: form.caseType,
         priority: form.priority,
         description: form.description.trim(),
+        clientName: form.clientName.trim(),
+        clientContact: form.clientContact.trim(),
       })
       toast.show(`Case ${created.reference} created.`, 'success')
       closeModal()
@@ -374,11 +383,7 @@ export function CasesPage() {
         />
       </section>
 
-      <p className="tl-small tl-muted" style={{ marginTop: 12 }}>
-        {state.live
-          ? 'Reading GET /api/cases.'
-          : 'Demo records from the database seed. Start the API and the same list reads GET /api/cases.'}
-      </p>
+      <SourceNote path="GET /api/cases" />
 
       {/* Create a case */}
       <Modal
@@ -440,6 +445,24 @@ export function CasesPage() {
               rows={4}
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
+            />
+          </Field>
+          <Field label="Client" htmlFor="new-client-name" error={fieldErrors.clientName} hint="Optional. The organisation this case is opened for.">
+            <input
+              id="new-client-name"
+              className="tl-input"
+              maxLength={160}
+              value={form.clientName}
+              onChange={(event) => setForm({ ...form, clientName: event.target.value })}
+            />
+          </Field>
+          <Field label="Client contact" htmlFor="new-client-contact" error={fieldErrors.clientContact} hint="Optional. A phone number or an email address.">
+            <input
+              id="new-client-contact"
+              className="tl-input"
+              maxLength={180}
+              value={form.clientContact}
+              onChange={(event) => setForm({ ...form, clientContact: event.target.value })}
             />
           </Field>
           <p className="tl-hint">The reference TRC-YYYY-NNN comes from the server, never from this form.</p>

@@ -16,6 +16,8 @@ export interface CaseEditValues {
   priority: CasePriority
   status: CaseStatus
   description?: string
+  clientName?: string | null
+  clientContact?: string | null
 }
 
 export function CaseEditModal({
@@ -37,6 +39,8 @@ export function CaseEditModal({
   const [priority, setPriority] = useState<CasePriority>('Medium')
   const [status, setStatus] = useState<CaseStatus>('Open')
   const [description, setDescription] = useState('')
+  const [clientName, setClientName] = useState('')
+  const [clientContact, setClientContact] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -48,6 +52,8 @@ export function CaseEditModal({
     setPriority(values.priority)
     setStatus(values.status)
     setDescription(values.description ?? '')
+    setClientName(values.clientName ?? '')
+    setClientContact(values.clientContact ?? '')
     setFieldErrors({})
     setFormError('')
   }, [values])
@@ -59,7 +65,15 @@ export function CaseEditModal({
     setFieldErrors({})
     setFormError('')
     try {
-      await updateCase(values.reference, { title: title.trim(), caseType, priority, status, description: description.trim() })
+      await updateCase(values.reference, {
+        title: title.trim(),
+        caseType,
+        priority,
+        status,
+        description: description.trim(),
+        clientName: clientName.trim(),
+        clientContact: clientContact.trim(),
+      })
       toast.show(`Case ${values.reference} saved.`, 'success')
       onSaved()
     } catch (error) {
@@ -139,6 +153,24 @@ export function CaseEditModal({
             rows={4}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
+          />
+        </Field>
+        <Field label="Client" htmlFor="edit-client-name" error={fieldErrors.clientName} hint="Optional. The organisation this case is opened for.">
+          <input
+            id="edit-client-name"
+            className="tl-input"
+            maxLength={160}
+            value={clientName}
+            onChange={(event) => setClientName(event.target.value)}
+          />
+        </Field>
+        <Field label="Client contact" htmlFor="edit-client-contact" error={fieldErrors.clientContact} hint="Optional. A phone number or an email address.">
+          <input
+            id="edit-client-contact"
+            className="tl-input"
+            maxLength={180}
+            value={clientContact}
+            onChange={(event) => setClientContact(event.target.value)}
           />
         </Field>
         {formError ? <p className="tl-error">{formError}</p> : null}

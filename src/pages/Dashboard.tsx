@@ -14,6 +14,7 @@ import { PAGES } from '../app/routes'
 import { useMe } from '../app/auth/useMe'
 import { AppShell } from '../app/shell/AppShell'
 import { loadDashboard, type CaseRow, type DashboardData, type DayCount } from '../app/api/pack02'
+import { SourceNote } from '../app/SourceNote'
 import { demoUserByName, type CasePriority, type CaseStatus } from '../mock/pack02'
 
 /**
@@ -210,9 +211,9 @@ export function DashboardPage() {
 
   const data = state.data
 
-  /** A button for a page another pack owns: the fixed name only, no link yet. */
+  /** A button for a page that is not merged yet: the fixed name only, no link. */
   const nameOnly = (pageName: string) => () =>
-    toast.show(`${pageName} belongs to another pack, so this is the name only until integration.`, 'success')
+    toast.show(`${pageName} is not merged yet, so this is the name only until it lands.`, 'success')
 
   if (!data) {
     return (
@@ -245,9 +246,11 @@ export function DashboardPage() {
         <Link className="tl-btn primary" to={`${PAGES.cases.path}?new=1`}>
           + New case
         </Link>
-        <button type="button" className="tl-btn" onClick={nameOnly(PAGES.evidence.name)}>
-          ↑ Upload evidence
-        </button>
+        {can('evidence.read') ? (
+          <Link className="tl-btn" to={PAGES.evidence.path}>
+            ↑ Upload evidence
+          </Link>
+        ) : null}
       </PageHead>
 
       {/* Six counts. A card the user may not read is hidden, not shown as zero. */}
@@ -361,9 +364,9 @@ export function DashboardPage() {
                 title="Waiting on processing"
                 sub="Evidence not analyzed yet"
                 action={
-                  <button type="button" className="tl-small tl-btn" style={{ padding: '2px 8px' }} onClick={nameOnly(PAGES.evidence.name)}>
+                  <Link className="tl-small tl-btn" style={{ padding: '2px 8px' }} to={PAGES.evidence.path}>
                     Open vault
-                  </button>
+                  </Link>
                 }
               />
               <p style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 2px', lineHeight: 1 }}>{waiting}</p>
@@ -404,28 +407,24 @@ export function DashboardPage() {
           <section className="tl-card">
             <CardHead title="Quick actions" sub="Each one opens its own page" />
             <div style={{ display: 'grid', gap: 8 }}>
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.compare.name)}>
+              <Link className="tl-btn" to={PAGES.compare.path}>
                 ⇄ {PAGES.compare.name}
-              </button>
+              </Link>
               <button type="button" className="tl-btn" onClick={nameOnly(PAGES.logs.name)}>
                 ≣ {PAGES.logs.name}
               </button>
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.reports.name)}>
+              <Link className="tl-btn" to={PAGES.reports.path}>
                 ▭ {PAGES.reports.name}
-              </button>
-              <button type="button" className="tl-btn" onClick={nameOnly(PAGES.traceMind.name)}>
+              </Link>
+              <Link className="tl-btn" to={PAGES.traceMind.path}>
                 ✦ Ask {PAGES.traceMind.name}
-              </button>
+              </Link>
             </div>
           </section>
         </div>
       </div>
 
-      <p className="tl-small tl-muted" style={{ marginTop: 12 }}>
-        {state.live
-          ? 'Reading GET /api/dashboard.'
-          : 'Demo records from the database seed. Start the API and the same screen reads GET /api/dashboard.'}
-      </p>
+      <SourceNote path="GET /api/dashboard" />
     </>
   )
 }

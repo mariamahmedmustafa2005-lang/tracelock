@@ -65,6 +65,14 @@ npm run db:load
 
 ولو عايزة تبدأي من الأول خالص: في SQL Editor اكتبي `drop database tracelock;` وبعدها `create database tracelock;`، وبعدين `npm run db:load`. ده بيمسح كل حاجة، فمتعمليهوش بعد ما البيانات تبقى مهمة.
 
+## لو الداتابيز بتاعتك موجودة من قبل (12 ديسمبر 2026)
+
+جدول `cases` بقى فيه عمودين جداد: `client_name` و `client_contact` (اسم العميل ووسيلة الاتصال بيه).
+
+لو الداتابيز اتعملت قبل كده، `npm run db:load` هيقف ويقول إن `cases` ناقصه عمودين، لأن التحميل مش بيغيّر جدول موجود. الحل: افتحي `db/migrations/001-cases-client-fields.sql` وشغّليه مرة واحدة في TiDB SQL Editor، وبعدها `npm run db:check` هيطلع كله `OK`.
+
+لو الداتابيز جديدة خالص، مش محتاجة أي حاجة: `npm run db:load` هيعمل العمودين من `schema.sql` لوحده.
+
 ## بعد التحميل
 
 ```

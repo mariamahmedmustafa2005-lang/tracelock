@@ -1,0 +1,95 @@
+/* ---------------------------------------------------------------------------
+   TraceMind - the assistant page, inside the shared shell.
+   Same tokens as src/app/theme.css; nothing here invents a new colour.
+   --------------------------------------------------------------------------- */
+
+.tl-tm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tl-tm-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tl-tm-msg {
+  border: 1px solid var(--tl-border);
+  border-radius: var(--tl-radius);
+  padding: 10px 12px;
+  background: var(--tl-bg);
+  max-width: 90%;
+}
+
+.tl-tm-msg.user {
+  align-self: flex-end;
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.tl-tm-who {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tl-muted);
+  margin-bottom: 4px;
+}
+
+.tl-tm-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tl-tm-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.tl-tm-chip {
+  font-size: 11px;
+  border: 1px solid var(--tl-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--tl-muted);
+  background: var(--tl-surface);
+}
+
+.tl-tm-meta {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--tl-muted);
+}
+
+.tl-tm-note {
+  color: var(--tl-amber);
+}
+
+.tl-tm-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tl-tm-composer {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .tl-tm-composer {
+    grid-template-columns: 1fr;
+  }
+}
