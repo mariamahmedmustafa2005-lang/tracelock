@@ -70,7 +70,7 @@ function UsersPage() {
 
       {!live ? (
         <p className="tl-hint">
-          <StatusBadge tone="warn">Demo records</StatusBadge> The server is not answering, so these are the demo accounts.
+          <StatusBadge tone="warn">Demo records</StatusBadge> These are the demo seed accounts, not rows from a users table.
         </p>
       ) : null}
       {error ? <p className="tl-error">{error}</p> : null}

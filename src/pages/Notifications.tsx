@@ -92,7 +92,7 @@ function NotificationsPage() {
 
       {!live ? (
         <p className="tl-hint">
-          <StatusBadge tone="warn">Demo records</StatusBadge> The server is not answering, so these come from the demo cases.
+          <StatusBadge tone="warn">Demo records</StatusBadge> These come from the demo cases, not from a database.
         </p>
       ) : null}
 

@@ -132,8 +132,7 @@ function MapPage() {
 
       {!live && !busy ? (
         <p className="tl-hint">
-          <StatusBadge tone="warn">Demo records</StatusBadge> The server is not answering, so this graph is built from
-          the demo case records.
+          <StatusBadge tone="warn">Demo records</StatusBadge> This graph is built from the demo case records, not from a database.
         </p>
       ) : null}
 

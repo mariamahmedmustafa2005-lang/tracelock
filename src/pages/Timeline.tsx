@@ -143,7 +143,7 @@ function TimelinePage() {
 
       {!live && !busy ? (
         <p className="tl-hint">
-          <StatusBadge tone="warn">Demo records</StatusBadge> The server is not answering, so these are the seed rows.
+          <StatusBadge tone="warn">Demo records</StatusBadge> These come from the demo seed records, not from a database.
         </p>
       ) : null}
       {error ? <p className="tl-error">{error}</p> : null}
